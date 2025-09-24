@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JS Circles with Shapes</title>
+  <style>
+    #board {
+      width: 600px;
+      height: 400px;
+      border: 2px solid #333;
+      position: relative;
+      margin: 20px auto;
+      background: #f9f9f9;
+    }
+    .shape {
+      position: absolute;
+      cursor: pointer;
+    }
+    .circle {
+      border-radius: 50%;
+    }
+    .rectangle {
+      border-radius: 5px;
+    }
+    .star {
+      width: 50px;
+      height: 50px;
+      background: transparent;
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 
+                         68% 57%, 79% 91%, 50% 70%, 
+                         21% 91%, 32% 57%, 2% 35%, 
+                         39% 35%);
+    }
+    #controls {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .btn {
+      padding: 8px 15px;
+      margin: 0 5px;
+      border: none;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .active {
+      background: white !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    <button class="btn" id="circleBtn">Circle</button>
+    <button class="btn" id="rectBtn">Rectangle</button>
+    <button class="btn" id="starBtn">Star</button>
+    <input type="color" id="colorPicker" value="#00ff00">
+    <button class="btn" id="resetBtn">Reset</button>
+  </div>
+  <div id="board"></div>
+
+  <script>
+    // Base Class
+    class Shape {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.size = 50; // default size
+      }
+      draw(board) {
+        throw new Error("Draw method must be implemented in subclass");
+      }
+    }
+
+    // Circle Class
+    class Circle extends Shape {
+      draw(board) {
+        const el = document.createElement('div');
+        el.classList.add('shape', 'circle');
+        el.style.width = el.style.height = this.size + "px";
+        el.style.background = this.color;
+        el.style.left = (this.x - this.size/2) + "px";
+        el.style.top = (this.y - this.size/2) + "px";
+        board.appendChild(el);
+      }
+    }
+
+    // Rectangle Class
+    class Rectangle extends Shape {
+      draw(board) {
+        const el = document.createElement('div');
+        el.classList.add('shape', 'rectangle');
+        el.style.width = this.size + 20 + "px";
+        el.style.height = this.size + "px";
+        el.style.background = this.color;
+        el.style.left = (this.x - this.size/2) + "px";
+        el.style.top = (this.y - this.size/2) + "px";
+        board.appendChild(el);
+      }
+    }
+
+    // Star Class
+    class Star extends Shape {
+      draw(board) {
+        const el = document.createElement('div');
+        el.classList.add('shape', 'star');
+        el.style.background = this.color;
+        el.style.left = (this.x - this.size/2) + "px";
+        el.style.top = (this.y - this.size/2) + "px";
+        board.appendChild(el);
+      }
+    }
+
+    // ===== APP LOGIC =====
+    const board = document.getElementById('board');
+    const colorPicker = document.getElementById('colorPicker');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let currentShape = 'circle';
+    let currentColor = colorPicker.value;
+
+    // Button references
+    const shapeButtons = {
+      circle: document.getElementById('circleBtn'),
+      rectangle: document.getElementById('rectBtn'),
+      star: document.getElementById('starBtn')
+    };
+
+    // Update shape selection
+    function setActiveShape(shape) {
+      currentShape = shape;
+      Object.keys(shapeButtons).forEach(s => {
+        shapeButtons[s].classList.remove('active');
+        shapeButtons[s].style.background = "#ccc";
+      });
+      shapeButtons[shape].classList.add('active');
+    }
+
+    // Default selection
+    setActiveShape('circle');
+    shapeButtons.circle.style.background = currentColor;
+
+    // Shape button events
+    shapeButtons.circle.onclick = () => setActiveShape('circle');
+    shapeButtons.rectangle.onclick = () => setActiveShape('rectangle');
+    shapeButtons.star.onclick = () => setActiveShape('star');
+
+    // Color change
+    colorPicker.addEventListener('input', (e) => {
+      currentColor = e.target.value;
+      setActiveShape(currentShape);
+      shapeButtons[currentShape].style.background = currentColor;
+    });
+
+    // Drawing on board
+    board.addEventListener('click', (e) => {
+      let shapeObj;
+      switch (currentShape) {
+        case 'circle': shapeObj = new Circle(e.offsetX, e.offsetY, currentColor); break;
+        case 'rectangle': shapeObj = new Rectangle(e.offsetX, e.offsetY, currentColor); break;
+        case 'star': shapeObj = new Star(e.offsetX, e.offsetY, currentColor); break;
+      }
+      shapeObj.draw(board);
+    });
+
+    // Reset board
+    resetBtn.addEventListener('click', () => {
+      board.innerHTML = "";
+    });
+  </script>
+</body>
+</html>
+
